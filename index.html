@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo · Tablero de resultados</title>
+<meta name="claude:search" content="Demo de un tablero de monitoreo y resultados con cuatro pestañas: resultados, convocatoria, ecosistema y capacitación, e hipótesis del proyecto. Muestra indicadores de acceso y uso de carteras digitales en Perú, filtros por región y género, gráficos y semáforos. Todos los datos son ilustrativos. Parece un dashboard de Salesforce para un proyecto de inclusión financiera.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#021D6D;--blue:#146BF6;--light:#A1C4FA;--bg:#F4F6FB;--card:#fff;--ink:#1c2333;--mut:#69708a;--line:#e3e7f1;--ok:#1a9d6c;--mid:#e5a100;--bad:#d64545}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1424;--card:#171d33;--ink:#e8ebf6;--mut:#9aa3c0;--line:#2a3254;--light:#2d4f8f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;padding:18px 32px 0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:20px;font-weight:700}
+.sub{opacity:.8;font-size:12px;margin-top:4px}
+.demo{background:#ffd54a;color:#3b2f00;font-weight:700;font-size:11px;letter-spacing:.04em;padding:5px 10px;border-radius:99px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 14px}
+.filters label{font-size:11px;opacity:.8;display:flex;flex-direction:column;gap:3px}
+.filters select{font-family:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:0;background:#fff;color:#1c2333}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font-family:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:#cfd8f5;padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--navy)}
+@media (prefers-color-scheme:dark){nav button.on{color:#fff}}
+main{padding:22px 32px 40px;max-width:1320px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:16px}
+.k4{grid-template-columns:repeat(4,1fr)}.k3{grid-template-columns:repeat(3,1fr)}.k5{grid-template-columns:repeat(5,1fr)}
+.g2{grid-template-columns:1.6fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g22{grid-template-columns:1fr 1fr}
+@media (max-width:900px){.k4,.k3,.k5,.g2,.g3,.g22{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.k4,.k3,.k5,.g2,.g3,.g22{grid-template-columns:1fr}main{padding:16px}header{padding:16px 16px 0}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.card h3{margin:0 0 2px;font-size:13px;font-weight:700}
+.card .hint{color:var(--mut);font-size:11px;margin-bottom:10px}
+.kpi .lab{color:var(--mut);font-size:12px;font-weight:600}
+.kpi .val{font-size:30px;font-weight:700;color:var(--navy);margin:6px 0 2px}
+@media (prefers-color-scheme:dark){.kpi .val{color:#fff}}
+.kpi .meta{font-size:11px;color:var(--mut)}
+.bar{height:7px;background:var(--line);border-radius:99px;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
+.cv{position:relative;height:250px}
+.sec{margin:26px 0 12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.p-ok{background:#d9f3e8;color:#0d6b47}.p-mid{background:#fdf0cc;color:#7a5600}.p-bad{background:#fbdcdc;color:#8f2020}.p-gr{background:#e6e9f3;color:#4a5272}.p-bl{background:#dce9fe;color:#0b3f9e}
+@media (prefers-color-scheme:dark){.p-ok{background:#124d38;color:#bff0da}.p-mid{background:#5a4510;color:#ffe6a3}.p-bad{background:#5c2222;color:#ffd0d0}.p-gr{background:#2a3254;color:#cfd6ee}.p-bl{background:#1e3a73;color:#cfe0ff}}
+.mini{width:90px}
+.hyp .top2{display:flex;justify-content:space-between;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.hyp p{margin:8px 0 0;font-size:12px;color:var(--mut);line-height:1.5}
+.hyp .big{font-size:22px;font-weight:700;color:var(--navy);margin-top:6px}
+@media (prefers-color-scheme:dark){.hyp .big{color:#fff}}
+footer{color:var(--mut);font-size:11px;margin-top:26px;line-height:1.6}
+</style>
+
+<header>
+  <div class="top">
+    <div>
+      <h1>Demo · Tablero de resultados</h1>
+      <div class="sub">Perú · Piura, La Libertad y San Martín · Datos al cierre del año 1 (mes 12)</div>
+    </div>
+    <span class="demo">DEMO · DATOS ILUSTRATIVOS</span>
+  </div>
+  <div class="filters">
+    <label>Región<select id="fReg"><option value="all">Todas</option><option value="Piura">Piura</option><option value="La Libertad">La Libertad</option><option value="San Martín">San Martín</option></select></label>
+    <label>Género<select id="fGen"><option value="all">Todos</option><option value="M">Mujeres</option><option value="H">Hombres</option></select></label>
+    <label>Tipo de usuario<select id="fTip"><option value="all">Personas y MiPyMEs</option><option value="P">Personas</option><option value="E">MiPyMEs</option></select></label>
+  </div>
+  <nav id="nav">
+    <button data-t="resultados" class="on">1 · Resultados</button>
+    <button data-t="convocatoria">2 · Convocatoria</button>
+    <button data-t="ecosistema">3 · Ecosistema y capacitación</button>
+    <button data-t="hipotesis">4 · Hipótesis del proyecto</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ TABLERO 1 ============ -->
+<section class="tab on" id="t-resultados">
+  <div class="grid k4">
+    <div class="card kpi"><div class="lab">Usuarios con acceso a servicios financieros</div><div class="val" id="k1">–</div><div class="bar"><i id="k1b"></i></div><div class="meta" id="k1m"></div></div>
+    <div class="card kpi"><div class="lab">Usuarios que usaron algún servicio</div><div class="val" id="k2">–</div><div class="meta">Línea de base del piloto: <b>17,2%</b> · <span class="up" id="k2d"></span></div></div>
+    <div class="card kpi"><div class="lab">Solicitudes de productos y servicios</div><div class="val" id="k3">–</div><div class="meta">Línea de base del piloto: <b>86</b> solicitudes</div></div>
+    <div class="card kpi"><div class="lab">Reducción del costo promedio de transacción</div><div class="val" id="k4">–</div><div class="meta">Respecto de la transacción tradicional</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Usuarios con acceso, acumulado por mes</h3><div class="hint">Real vs. trayectoria prevista hacia la meta de 600.000</div><div class="cv"><canvas id="cLine"></canvas></div></div>
+    <div class="card"><h3>Usuarios por género</h3><div class="hint">Desagregación obligatoria en todos los indicadores</div><div class="cv"><canvas id="cGen"></canvas></div></div>
+  </div>
+
+  <div class="grid g22" style="margin-top:16px">
+    <div class="card"><h3>Solicitudes por tipo de servicio, por trimestre</h3><div class="hint">Crédito, créditos de carbono, riego y otros</div><div class="cv"><canvas id="cSol"></canvas></div></div>
+    <div class="card"><h3>Usuarios por región</h3><div class="hint">Regiones priorizadas</div><div class="cv"><canvas id="cReg"></canvas></div></div>
+  </div>
+
+  <div class="sec">Impacto: lo que miden las evaluaciones</div>
+  <div class="grid k3">
+    <div class="card kpi"><div class="lab">Tasa de interés promedio</div><div class="val">–5,7 pp</div><div class="meta">Con credencial verificable <b>28,5%</b> vs. sin credencial <b>34,2%</b></div></div>
+    <div class="card kpi"><div class="lab">Tiempo de aprobación del crédito</div><div class="val">–8 días</div><div class="meta">Con credencial <b>9 días</b> vs. sin credencial <b>17 días</b></div></div>
+    <div class="card kpi"><div class="lab">Solicitudes de crédito aprobadas</div><div class="val">64%</div><div class="meta">Mujeres <b>67%</b> · Hombres <b>61%</b></div></div>
+  </div>
+  <div class="hint" style="margin-top:8px;color:var(--mut);font-size:11px">Estos valores se actualizan con la evaluación de medio término (meses 19 a 21) y la evaluación final.</div>
+
+  <div class="sec">Indicadores del marco lógico</div>
+  <div class="card"><table id="tInd"><thead><tr><th>Indicador</th><th>Nivel</th><th>Línea de base</th><th>Actual</th><th>Meta</th><th>Avance</th><th>Estado</th><th>Fuente</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ============ TABLERO 2 ============ -->
+<section class="tab" id="t-convocatoria">
+  <div class="grid k4">
+    <div class="card kpi"><div class="lab">Postulaciones recibidas</div><div class="val">14</div><div class="meta">Primera convocatoria · cierre en el mes 3</div></div>
+    <div class="card kpi"><div class="lab">Evaluadas</div><div class="val">12</div><div class="bar"><i style="width:86%"></i></div><div class="meta">86% de las recibidas</div></div>
+    <div class="card kpi"><div class="lab">Seleccionadas</div><div class="val">8</div><div class="bar"><i style="width:57%"></i></div><div class="meta">57% de las recibidas</div></div>
+    <div class="card kpi"><div class="lab">Hitos cumplidos</div><div class="val">13 / 24</div><div class="bar"><i style="width:54%"></i></div><div class="meta">8 soluciones × 3 hitos</div></div>
+  </div>
+  <div class="grid g22" style="margin-top:16px">
+    <div class="card"><h3>Embudo de la convocatoria</h3><div class="hint">De la postulación a la solución en operación</div><div class="cv"><canvas id="cFun"></canvas></div></div>
+    <div class="card"><h3>Postulaciones por tipo de entidad</h3><div class="hint">Billeteras, fintechs, cooperativas y cajas</div><div class="cv"><canvas id="cTipoEnt"></canvas></div></div>
+  </div>
+  <div class="sec">Seguimiento de hitos y desembolsos por solución</div>
+  <div class="card"><table><thead><tr><th>Solución seleccionada</th><th>Tipo de entidad</th><th>Región</th><th>Hito 1</th><th>Hito 2</th><th>Hito 3</th><th>Usuarios incorporados</th><th>Puntaje</th></tr></thead><tbody id="tSol"></tbody></table></div>
+</section>
+
+<!-- ============ TABLERO 3 ============ -->
+<section class="tab" id="t-ecosistema">
+  <div class="grid k5">
+    <div class="card kpi"><div class="lab">Entidades en el ecosistema</div><div class="val">23</div><div class="meta">Meta del año 2: <b>35</b></div></div>
+    <div class="card kpi"><div class="lab">Convenios firmados (MoU)</div><div class="val">4</div><div class="meta">Con proveedores y gobiernos regionales</div></div>
+    <div class="card kpi"><div class="lab">Talleres realizados</div><div class="val">12</div><div class="meta">Usuarios, instituciones y MiPyMEs</div></div>
+    <div class="card kpi"><div class="lab">Participantes en talleres</div><div class="val">486</div><div class="meta"><b>54%</b> mujeres</div></div>
+    <div class="card kpi"><div class="lab">Productos en el catálogo</div><div class="val">9</div><div class="meta">Catálogo virtual en operación</div></div>
+  </div>
+  <div class="grid g22" style="margin-top:16px">
+    <div class="card"><h3>Participantes por taller y género</h3><div class="hint">Asistencia registrada en los formularios</div><div class="cv"><canvas id="cTal"></canvas></div></div>
+    <div class="card"><h3>Entidades del ecosistema por tipo</h3><div class="hint">Emisores y verificadores de credenciales</div><div class="cv"><canvas id="cEnt"></canvas></div></div>
+  </div>
+  <div class="sec">Alianzas y convenios</div>
+  <div class="card"><table><thead><tr><th>Convenio</th><th>Contraparte</th><th>Región</th><th>Estado</th><th>Firmado</th></tr></thead><tbody>
+    <tr><td>Uso de credenciales en solicitudes de crédito</td><td>Caja Nortina</td><td>Piura</td><td><span class="pill p-ok">Firmado</span></td><td>Mes 4</td></tr>
+    <tr><td>Verificación de credenciales agrícolas</td><td>Cooperativa Valle Verde</td><td>San Martín</td><td><span class="pill p-ok">Firmado</span></td><td>Mes 6</td></tr>
+    <tr><td>Articulación con el gobierno regional</td><td>Gobierno regional (ejemplo)</td><td>La Libertad</td><td><span class="pill p-ok">Firmado</span></td><td>Mes 8</td></tr>
+    <tr><td>Integración de billetera en el catálogo</td><td>Fintech Inti</td><td>Piura</td><td><span class="pill p-ok">Firmado</span></td><td>Mes 9</td></tr>
+    <tr><td>Alianza con cámara de comercio</td><td>Cámara de comercio (ejemplo)</td><td>La Libertad</td><td><span class="pill p-mid">En negociación</span></td><td>–</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ============ TABLERO 4 ============ -->
+<section class="tab" id="t-hipotesis">
+  <div class="sec" style="margin-top:0">Los factores que el sistema debe capturar para validar las hipótesis</div>
+  <div class="grid g22">
+    <div class="card hyp"><div class="top2"><h3>Confianza de los usuarios en las herramientas digitales</h3><span class="dot" style="background:var(--mid)"></span></div><div class="big">74% completa el alta</div><div style="position:relative;height:110px;margin-top:8px"><canvas id="cH1"></canvas></div><p><b>Lectura:</b> la confianza es media y va mejorando. Abandonan sobre todo en el paso de verificación de identidad. <br><span class="pill p-gr">Fuente: registro en Salesforce + entrevistas</span></p></div>
+    <div class="card hyp"><div class="top2"><h3>Brecha tecnológica de cajas y cooperativas</h3><span class="dot" style="background:var(--bad)"></span></div><div class="big">35% integrada</div><div style="position:relative;height:110px;margin-top:8px"><canvas id="cH2"></canvas></div><p><b>Lectura:</b> la mayoría de las cajas y cooperativas todavía no puede emitir ni verificar credenciales sin apoyo técnico. <br><span class="pill p-gr">Fuente: seguimiento de asistencia técnica</span></p></div>
+    <div class="card hyp"><div class="top2"><h3>Adopción por parte de las entidades financieras</h3><span class="dot" style="background:var(--ok)"></span></div><div class="big">48% opera con credenciales</div><div style="position:relative;height:110px;margin-top:8px"><canvas id="cH3"></canvas></div><p><b>Lectura:</b> casi la mitad de las entidades del ecosistema ya acepta credenciales en sus solicitudes. <br><span class="pill p-gr">Fuente: registro en Salesforce</span></p></div>
+    <div class="card hyp"><div class="top2"><h3>Variables macroeconómicas y regulatorias</h3><span class="dot" style="background:var(--mid)"></span></div><div class="big">Contexto estable</div><div style="position:relative;height:110px;margin-top:8px"><canvas id="cH4"></canvas></div><p><b>Lectura:</b> la tasa de referencia bajó en el período; el marco regulatorio sigue sin cambios. Se usa para interpretar los resultados de las evaluaciones. <br><span class="pill p-gr">Fuente: datos públicos cargados cada trimestre</span></p></div>
+  </div>
+  <div class="sec">Hallazgos de las evaluaciones (entrevistas)</div>
+  <div class="card"><table><thead><tr><th>Hipótesis</th><th>Relevamiento inicial</th><th>Medio término</th><th>Evaluación final</th><th>Tendencia</th></tr></thead><tbody>
+    <tr><td>Las credenciales reducen las tasas de interés</td><td><span class="pill p-gr">Sin evidencia</span></td><td><span class="pill p-bl">Evidencia parcial</span></td><td><span class="pill p-gr">Pendiente</span></td><td class="up">▲</td></tr>
+    <tr><td>Las credenciales aceleran la aprobación de créditos</td><td><span class="pill p-gr">Sin evidencia</span></td><td><span class="pill p-ok">Evidencia sólida</span></td><td><span class="pill p-gr">Pendiente</span></td><td class="up">▲</td></tr>
+    <tr><td>Los usuarios confían en usar la cartera digital</td><td><span class="pill p-mid">Confianza baja</span></td><td><span class="pill p-bl">Confianza media</span></td><td><span class="pill p-gr">Pendiente</span></td><td class="up">▲</td></tr>
+    <tr><td>Cajas y cooperativas pueden adoptar la tecnología</td><td><span class="pill p-bad">Brecha alta</span></td><td><span class="pill p-mid">Brecha media</span></td><td><span class="pill p-gr">Pendiente</span></td><td class="up">▲</td></tr>
+    <tr><td>Se reduce la brecha de género en el acceso</td><td><span class="pill p-gr">Sin evidencia</span></td><td><span class="pill p-bl">Evidencia parcial</span></td><td><span class="pill p-gr">Pendiente</span></td><td class="up">▲</td></tr>
+  </tbody></table></div>
+</section>
+
+<footer>
+  Demo armado por ZIGLA para ilustrar cómo se vería el tablero de resultados en Salesforce. Todos los nombres, valores y metas son inventados y no corresponden a datos reales ni del proyecto. Los indicadores siguen los tipos del marco lógico (acceso, uso, transacciones, costos, convocatoria, talleres, convenios y catálogo); los valores finales se definen con el cliente en el diseño.
+</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function(){
+var B='#146BF6',N='#021D6D',L='#A1C4FA',G='#9aa3c0',OK='#1a9d6c',MID='#e5a100',BAD='#d64545';
+var dark=window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches;
+var tick=dark?'#9aa3c0':'#69708a',grid=dark?'#2a3254':'#e3e7f1';
+Chart.defaults.font.family='Montserrat,system-ui,sans-serif';Chart.defaults.font.size=11;Chart.defaults.color=tick;
+Chart.defaults.maintainAspectRatio=false;Chart.defaults.animation=false;
+function fmt(n){return Math.round(n).toLocaleString('es-AR')}
+var months=['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'];
+var cum=[0,350,1100,2400,4300,7000,10500,15200,21000,28200,35000,41350];
+var path=[0,1500,3000,5000,8000,12000,17000,23000,30000,38000,48000,60000];
+var REG={'Piura':.38,'La Libertad':.34,'San Martín':.28};
+var tri=[['T1',0,0,0,0],['T2',180,40,30,10],['T3',420,130,110,40],['T4',640,220,170,70]]; /* trimestre, crédito, carbono, riego, otros */
+var charts={};
+function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg);return charts[id]}
+var axes={x:{grid:{display:false}},y:{grid:{color:grid},beginAtZero:true}};
+
+function factor(){
+  var r=document.getElementById('fReg').value,g=document.getElementById('fGen').value,t=document.getElementById('fTip').value;
+  var f=1; if(r!=='all')f*=REG[r];
+  if(g==='M')f*=.41; if(g==='H')f*=.59;
+  if(t==='P')f*=.88; if(t==='E')f*=.12;
+  return f;
+}
+function t1(){
+  var f=factor(),tot=cum[11]*f;
+  document.getElementById('k1').textContent=fmt(tot);
+  document.getElementById('k1b').style.width=Math.max(1,tot/6000*1)+'%'; /* tot/600000*100 */
+  document.getElementById('k1m').innerHTML='<b>'+(tot/6000).toFixed(1).replace('.',',')+'%</b> de la meta de 600.000 · trayectoria prevista del año 1: '+fmt(60000*f);
+  var uso=21.4+(document.getElementById('fGen').value==='M'?1.8:0)-(document.getElementById('fReg').value==='San Martín'?2.1:0);
+  document.getElementById('k2').textContent=uso.toFixed(1).replace('.',',')+'%';
+  document.getElementById('k2d').textContent='+'+(uso-17.2).toFixed(1).replace('.',',')+' pp';
+  document.getElementById('k3').textContent=fmt(1870*f);
+  document.getElementById('k4').textContent='–18%';
+  mk('cLine',{type:'line',data:{labels:months,datasets:[
+    {label:'Real',data:cum.map(function(v){return v*f}),borderColor:B,backgroundColor:'rgba(20,107,246,.12)',fill:true,tension:.3,pointRadius:2},
+    {label:'Trayectoria prevista',data:path.map(function(v){return v*f}),borderColor:G,borderDash:[5,4],pointRadius:0,tension:.3}]},
+    options:{plugins:{legend:{position:'bottom'}},scales:axes}});
+  var m=.41,h=.59,g=document.getElementById('fGen').value;
+  mk('cGen',{type:'doughnut',data:{labels:['Mujeres','Hombres'],datasets:[{data:[g==='H'?0:Math.round(tot*m),g==='M'?0:Math.round(tot*h)],backgroundColor:[B,L],borderWidth:0}]},options:{cutout:'62%',plugins:{legend:{position:'bottom'}}}});
+  var sc=tri.slice(1);
+  mk('cSol',{type:'bar',data:{labels:sc.map(function(x){return x[0]}),datasets:[
+    {label:'Crédito',data:sc.map(function(x){return Math.round(x[1]*f)}),backgroundColor:N},
+    {label:'Créditos de carbono',data:sc.map(function(x){return Math.round(x[2]*f)}),backgroundColor:B},
+    {label:'Riego',data:sc.map(function(x){return Math.round(x[3]*f)}),backgroundColor:L},
+    {label:'Otros',data:sc.map(function(x){return Math.round(x[4]*f)}),backgroundColor:'#d5dbea'}]},
+    options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:grid}}}}});
+  var rf=factor()/(document.getElementById('fReg').value==='all'?1:REG[document.getElementById('fReg').value]);
+  mk('cReg',{type:'bar',data:{labels:Object.keys(REG),datasets:[{label:'Usuarios',data:Object.keys(REG).map(function(k){return Math.round(cum[11]*REG[k]*rf)}),backgroundColor:[B,N,L],borderRadius:6}]},
+    options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:grid}},y:{grid:{display:false}}}}});
+  var rows=[
+    ['Usuarios con acceso a servicios financieros','Resultado','500',fmt(tot),'600.000',tot/6000,'mid','Salesforce'],
+    ['% de usuarios que usan el servicio','Resultado','17,2%',uso.toFixed(1).replace('.',',')+'%','35%',uso/35*100,'mid','Salesforce'],
+    ['Transacciones con carteras digitales','Resultado','86',fmt(1870*f),'20.000',1870*f/200,'mid','Salesforce'],
+    ['Reducción del costo de transacción','Resultado','–','–18%','–30%',60,'ok','Evaluación'],
+    ['Entidades que se suman al ecosistema','Producto','0','23','35',66,'ok','Salesforce'],
+    ['Talleres de usuarios realizados','Producto','0','12','15',80,'ok','Formularios'],
+    ['Convenios firmados con proveedores','Producto','3','4','5',80,'ok','Convenios'],
+    ['Productos ofrecidos en el catálogo','Producto','0','9','10',90,'ok','Catálogo']];
+  var cl={ok:['p-ok','En camino'],mid:['p-mid','Atención'],bad:['p-bad','En riesgo']};
+  document.querySelector('#tInd tbody').innerHTML=rows.map(function(r){
+    return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><b>'+r[3]+'</b></td><td>'+r[4]+'</td><td><div class="bar mini"><i style="width:'+Math.min(100,Math.max(1,r[5]))+'%"></i></div></td><td><span class="pill '+cl[r[6]][0]+'">'+cl[r[6]][1]+'</span></td><td>'+r[7]+'</td></tr>'}).join('');
+}
+function t2(){
+  mk('cFun',{type:'bar',data:{labels:['Postuladas','Evaluadas','Seleccionadas','Con hito 1','Con hito 2','Con hito 3'],datasets:[{data:[14,12,8,7,4,2],backgroundColor:[L,L,B,B,N,N],borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:grid}},y:{grid:{display:false}}}}});
+  mk('cTipoEnt',{type:'doughnut',data:{labels:['Billeteras','Fintechs','Cooperativas','Cajas'],datasets:[{data:[3,4,4,3],backgroundColor:[N,B,L,'#d5dbea'],borderWidth:0}]},options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}});
+  var st={d:'<span class="pill p-ok">Desembolsado</span>',r:'<span class="pill p-mid">En revisión</span>',p:'<span class="pill p-gr">Pendiente</span>'};
+  var s=[['Billetera Andina','Billetera','Piura','d','d','r',3120,'88'],['Caja Nortina','Caja','Piura','d','d','p',2480,'85'],['Cooperativa Valle Verde','Cooperativa','San Martín','d','r','p',1650,'82'],['Fintech Inti','Fintech','La Libertad','d','d','p',2210,'80'],['Cooperativa Sol del Norte','Cooperativa','La Libertad','d','p','p',940,'76'],['Fintech Quilla','Fintech','Piura','d','p','p',730,'74'],['Caja del Valle','Caja','San Martín','r','p','p',0,'72'],['Billetera Kuntur','Billetera','La Libertad','r','p','p',0,'71']];
+  document.getElementById('tSol').innerHTML=s.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+st[r[3]]+'</td><td>'+st[r[4]]+'</td><td>'+st[r[5]]+'</td><td>'+fmt(r[6])+'</td><td>'+r[7]+'</td></tr>'}).join('');
+}
+function t3(){
+  var lab=['Piura 1','Piura 2','Piura 3','L. Libertad 1','L. Libertad 2','L. Libertad 3','S. Martín 1','S. Martín 2','S. Martín 3','Piura 4','L. Libertad 4','S. Martín 4'];
+  var mu=[22,26,24,18,25,28,21,23,20,30,27,24],ho=[16,20,19,22,18,17,24,19,21,18,22,25];
+  mk('cTal',{type:'bar',data:{labels:lab,datasets:[{label:'Mujeres',data:mu,backgroundColor:B},{label:'Hombres',data:ho,backgroundColor:L}]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:{display:false},ticks:{maxRotation:60}},y:{stacked:true,grid:{color:grid}}}}});
+  mk('cEnt',{type:'bar',data:{labels:['Cooperativas','Cajas','Fintechs','Billeteras','Proveedores tecnológicos','Entidades públicas'],datasets:[{data:[6,5,4,3,3,2],backgroundColor:B,borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:grid}},y:{grid:{display:false}}}}});
+}
+function t4(){
+  var q=['T1','T2','T3','T4'];
+  function ln(id,d,c,max){mk(id,{type:'line',data:{labels:q,datasets:[{data:d,borderColor:c,backgroundColor:c+'22',fill:true,tension:.3,pointRadius:3}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:grid},min:0,max:max}}}})}
+  ln('cH1',[58,66,70,74],MID,100);ln('cH2',[18,24,30,35],BAD,100);ln('cH3',[20,31,42,48],OK,100);
+  mk('cH4',{type:'line',data:{labels:q,datasets:[{label:'Tasa de referencia (%)',data:[5.0,4.75,4.5,4.25],borderColor:N,tension:.3,pointRadius:3},{label:'Inflación anual (%)',data:[2.4,2.3,2.2,2.2],borderColor:L,tension:.3,pointRadius:3}]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false}},y:{grid:{color:grid},min:0}}}});
+}
+var built={};
+function show(t){
+  document.querySelectorAll('.tab').forEach(function(s){s.classList.toggle('on',s.id==='t-'+t)});
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+  if(t==='resultados')t1(); else if(!built[t]){({convocatoria:t2,ecosistema:t3,hipotesis:t4})[t]();built[t]=1}
+  try{history.replaceState(null,'','#'+t)}catch(e){}
+}
+document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.t)});
+['fReg','fGen','fTip'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){show('resultados')})});
+var h=(location.hash||'').slice(1);
+show(['resultados','convocatoria','ecosistema','hipotesis'].indexOf(h)>=0?h:'resultados');
+window.addEventListener('hashchange',function(){var x=location.hash.slice(1);if(['resultados','convocatoria','ecosistema','hipotesis'].indexOf(x)>=0)show(x)});
+})();
+</script>
+</body>
+</html>
