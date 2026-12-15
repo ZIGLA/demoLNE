@@ -186,7 +186,7 @@ var B='#146BF6',N='#021D6D',L='#A1C4FA',G='#9aa3c0',OK='#1a9d6c',MID='#e5a100',B
 var dark=window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches;
 var tick=dark?'#9aa3c0':'#69708a',grid=dark?'#2a3254':'#e3e7f1';
 Chart.defaults.font.family='Montserrat,system-ui,sans-serif';Chart.defaults.font.size=11;Chart.defaults.color=tick;
-Chart.defaults.maintainAspectRatio=false;Chart.defaults.animation=false;
+Chart.defaults.locale='es-AR';Chart.defaults.maintainAspectRatio=false;Chart.defaults.animation=false;
 function fmt(n){return Math.round(n).toLocaleString('es-AR')}
 var months=['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'];
 var cum=[0,350,1100,2400,4300,7000,10500,15200,21000,28200,35000,41350];
