@@ -110,9 +110,9 @@ footer{color:var(--mut);font-size:11px;margin-top:26px;line-height:1.6}
     <div class="card kpi"><div class="lab">Tiempo de aprobación del crédito</div><div class="val">–8 días</div><div class="meta">Con credencial <b>9 días</b> vs. sin credencial <b>17 días</b></div></div>
     <div class="card kpi"><div class="lab">Solicitudes de crédito aprobadas</div><div class="val">64%</div><div class="meta">Mujeres <b>67%</b> · Hombres <b>61%</b></div></div>
   </div>
-  <div class="hint" style="margin-top:8px;color:var(--mut);font-size:11px">Estos valores se actualizan con la evaluación de medio término (meses 19 a 21) y la evaluación final.</div>
+  <div class="hint" style="margin-top:8px;color:var(--mut);font-size:11px">Estos valores se actualizan con la evaluación de medio término (meses 16 a 18) y la evaluación final.</div>
 
-  <div class="sec">Indicadores del marco lógico</div>
+  <div class="sec">Indicadores del marco lógico y de seguimiento complementario</div>
   <div class="card"><table id="tInd"><thead><tr><th>Indicador</th><th>Nivel</th><th>Línea de base</th><th>Actual</th><th>Meta</th><th>Avance</th><th>Estado</th><th>Fuente</th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -175,7 +175,7 @@ footer{color:var(--mut);font-size:11px;margin-top:26px;line-height:1.6}
 </section>
 
 <footer>
-  Demo armado por ZIGLA para ilustrar cómo se vería el tablero de resultados en Salesforce. Todos los nombres, valores y metas son inventados y no corresponden a datos reales ni del proyecto. Los indicadores siguen los tipos del marco lógico (acceso, uso, transacciones, costos, convocatoria, talleres, convenios y catálogo); los valores finales se definen con el cliente en el diseño.
+  Demo armado por ZIGLA para ilustrar cómo se vería el tablero de resultados en Salesforce. Todos los nombres, valores y metas son inventados y no corresponden a datos reales ni del proyecto. Los indicadores con meta (usuarios, entidades, alianzas, talleres y catálogo) siguen los tipos del marco lógico; el uso, las transacciones y las condiciones de crédito se muestran como seguimiento complementario, sin meta, y se definen con el cliente y los financiadores en el diseño.
 </footer>
 </main>
 
@@ -231,17 +231,17 @@ function t1(){
   mk('cReg',{type:'bar',data:{labels:Object.keys(REG),datasets:[{label:'Usuarios',data:Object.keys(REG).map(function(k){return Math.round(cum[11]*REG[k]*rf)}),backgroundColor:[B,N,L],borderRadius:6}]},
     options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:grid}},y:{grid:{display:false}}}}});
   var rows=[
-    ['Usuarios con acceso a servicios financieros','Resultado','500',fmt(tot),'600.000',tot/6000,'mid','Salesforce'],
-    ['% de usuarios que usan el servicio','Resultado','17,2%',uso.toFixed(1).replace('.',',')+'%','35%',uso/35*100,'mid','Salesforce'],
-    ['Transacciones con carteras digitales','Resultado','86',fmt(1870*f),'20.000',1870*f/200,'mid','Salesforce'],
-    ['Reducción del costo de transacción','Resultado','–','–18%','–30%',60,'ok','Evaluación'],
+    ['Usuarios con identidad digital y vínculo con una entidad financiera','Impacto','500',fmt(tot),'600.000',tot/6000,'mid','Salesforce'],
     ['Entidades que se suman al ecosistema','Producto','0','23','35',66,'ok','Salesforce'],
+    ['Alianzas con gobiernos subnacionales (MOU)','Producto','0','2','3',66,'ok','Convenios'],
     ['Talleres de usuarios realizados','Producto','0','12','15',80,'ok','Formularios'],
-    ['Convenios firmados con proveedores','Producto','3','4','5',80,'ok','Convenios'],
-    ['Productos ofrecidos en el catálogo','Producto','0','9','10',90,'ok','Catálogo']];
-  var cl={ok:['p-ok','En camino'],mid:['p-mid','Atención'],bad:['p-bad','En riesgo']};
+    ['Productos ofrecidos en el catálogo','Producto','0','9','10',90,'ok','Catálogo'],
+    ['% de usuarios que usan el servicio','Complementario','17,2%',uso.toFixed(1).replace('.',',')+'%','Sin meta',null,'gr','Salesforce'],
+    ['Transacciones con carteras digitales','Complementario','86',fmt(1870*f),'Sin meta',null,'gr','Salesforce'],
+    ['Condiciones de crédito (tasas, montos y tiempos)','Complementario','–','–','Por definir',null,'gr','Evaluación']];
+  var cl={ok:['p-ok','En camino'],mid:['p-mid','Atención'],bad:['p-bad','En riesgo'],gr:['p-gr','Seguimiento']};
   document.querySelector('#tInd tbody').innerHTML=rows.map(function(r){
-    return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><b>'+r[3]+'</b></td><td>'+r[4]+'</td><td><div class="bar mini"><i style="width:'+Math.min(100,Math.max(1,r[5]))+'%"></i></div></td><td><span class="pill '+cl[r[6]][0]+'">'+cl[r[6]][1]+'</span></td><td>'+r[7]+'</td></tr>'}).join('');
+    return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><b>'+r[3]+'</b></td><td>'+r[4]+'</td><td>'+(r[5]===null?'–':'<div class="bar mini"><i style="width:'+Math.min(100,Math.max(1,r[5]))+'%"></i></div>')+'</td><td><span class="pill '+cl[r[6]][0]+'">'+cl[r[6]][1]+'</span></td><td>'+r[7]+'</td></tr>'}).join('');
 }
 function t2(){
   mk('cFun',{type:'bar',data:{labels:['Postuladas','Evaluadas','Seleccionadas','Con hito 1','Con hito 2','Con hito 3'],datasets:[{data:[14,12,8,7,4,2],backgroundColor:[L,L,B,B,N,N],borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:grid}},y:{grid:{display:false}}}}});
